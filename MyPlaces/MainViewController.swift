@@ -41,13 +41,13 @@ class MainViewController: UITableViewController {
 
     
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cell = tableView.dequeueReusableCell(withIdentifier: "cell", for: indexPath)
+        let cell = tableView.dequeueReusableCell(withIdentifier: "cell", for: indexPath) as! CustomTableViewCell
+        cell.nameLabel.text = placesNames[indexPath.row]
+        cell.placeImage.image = UIImage(named: AppAssets.placeholder.rawValue)
+        cell.placeImage.layer.cornerRadius = cell.placeImage.frame.size.height / 2
+        cell.placeImage.clipsToBounds = true
         
-        var content = cell.defaultContentConfiguration()
-        content.text = placesNames[indexPath.row]
-        content.image = UIImage(named: AppAssets.placeholder.rawValue)
-        content.imageProperties.cornerRadius = cell.bounds.height / 2
-        cell.contentConfiguration = content
+       
         return cell
     }
     
