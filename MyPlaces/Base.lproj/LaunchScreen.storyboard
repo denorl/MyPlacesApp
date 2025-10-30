@@ -4,7 +4,6 @@
     <dependencies>
         <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24063"/>
         <capability name="Safe area layout guides" minToolsVersion="9.0"/>
-        <capability name="System colors in document resources" minToolsVersion="11.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <scenes>
@@ -16,18 +15,16 @@
                         <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="plain" separatorStyle="default" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="-1" estimatedSectionHeaderHeight="-1" sectionFooterHeight="-1" estimatedSectionFooterHeight="-1" translatesAutoresizingMaskIntoConstraints="NO" id="0SF-hl-z9b">
-                                <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
-                                <color key="backgroundColor" systemColor="systemBackgroundColor"/>
-                            </tableView>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="launchScreenImage" translatesAutoresizingMaskIntoConstraints="NO" id="ARs-Bf-Rwh">
+                                <rect key="frame" x="93.333333333333329" y="319.66666666666669" width="206.66666666666669" height="212.66666666666669"/>
+                                <color key="backgroundColor" red="0.8745117188" green="0.6118164062" blue="0.3920898438" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
+                            </imageView>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="6Tk-OE-BBY"/>
-                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <color key="backgroundColor" red="0.8901367188" green="0.541015625" blue="0.3491210938" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
                         <constraints>
-                            <constraint firstItem="0SF-hl-z9b" firstAttribute="leading" secondItem="Ze5-6b-2t3" secondAttribute="leading" id="6TE-B9-myn"/>
-                            <constraint firstAttribute="trailing" secondItem="0SF-hl-z9b" secondAttribute="trailing" id="C7l-QG-wet"/>
-                            <constraint firstItem="0SF-hl-z9b" firstAttribute="top" secondItem="Ze5-6b-2t3" secondAttribute="top" id="Ds1-B1-NjO"/>
-                            <constraint firstAttribute="bottom" secondItem="0SF-hl-z9b" secondAttribute="bottom" id="HKf-2i-nB3"/>
+                            <constraint firstItem="ARs-Bf-Rwh" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="32H-J4-6Em"/>
+                            <constraint firstItem="ARs-Bf-Rwh" firstAttribute="centerY" secondItem="Ze5-6b-2t3" secondAttribute="centerY" id="eYx-Qp-QJd"/>
                         </constraints>
                     </view>
                 </viewController>
@@ -37,8 +34,6 @@
         </scene>
     </scenes>
     <resources>
-        <systemColor name="systemBackgroundColor">
-            <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-        </systemColor>
+        <image name="launchScreenImage" width="206.66667175292969" height="212.66667175292969"/>
     </resources>
 </document>
