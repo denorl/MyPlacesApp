@@ -12,7 +12,7 @@ import PhotosUI
 
 class NewPlaceViewController: UITableViewController {
     
-    var currentPlace: Place?
+    var currentPlace: Place!
     var imageIsChanged = false
     
     private let context = (UIApplication.shared.delegate as! AppDelegate).persistentContainer.viewContext
@@ -22,6 +22,7 @@ class NewPlaceViewController: UITableViewController {
     @IBOutlet weak var placeLocation: UITextField!
     @IBOutlet weak var placeType: UITextField!
     @IBOutlet weak var saveNewPlaceButton: UIBarButtonItem!
+    @IBOutlet var ratingControl: RatingControl!
     
     @IBAction func dismissVC(_ sender: UIBarButtonItem) {
         dismiss(animated: true)
@@ -33,6 +34,10 @@ class NewPlaceViewController: UITableViewController {
         saveNewPlaceButton.isEnabled = false
         placeName.addTarget(self, action: #selector(textFieldChanged), for: .editingChanged)
         setupEditScreen()
+    }
+    
+    deinit {
+        print("The NewPlaceVC is deinitialized")
     }
     
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
@@ -77,12 +82,14 @@ class NewPlaceViewController: UITableViewController {
             currentPlace?.location = placeLocation.text
             currentPlace?.type = placeType.text
             currentPlace?.image = imageIsChanged ? image : placeholder
+            currentPlace.rating = Double(ratingControl.rating)
         } else {
             let newPlace = Place(context: context)
             newPlace.name = placeName.text
             newPlace.location = placeLocation.text
             newPlace.type = placeType.text
             newPlace.image = imageIsChanged ? image : placeholder
+            newPlace.rating = Double(ratingControl.rating)
         }
         
         do {
@@ -91,6 +98,21 @@ class NewPlaceViewController: UITableViewController {
             print("Error saving new place: \(error.localizedDescription)")
         }
     }
+    
+    //MARK: - Navigation
+    override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
+        guard
+            let identifier = segue.identifier,
+            let mapVC = segue.destination as? MapViewController
+        else { return }
+        mapVC.incomeSegueIdentifier = identifier
+        mapVC.mapViewControllerDelegate = self
+        
+        if identifier == "showPlace" {
+            mapVC.place = currentPlace
+        }
+    }
+    
     
     private func setupEditScreen() {
         if currentPlace != nil {
@@ -103,6 +125,7 @@ class NewPlaceViewController: UITableViewController {
             placeName.text = currentPlace?.name
             placeLocation.text = currentPlace?.location
             placeType.text = currentPlace?.type
+            ratingControl.rating = Int(currentPlace.rating)
         }
     }
   
@@ -114,6 +137,7 @@ class NewPlaceViewController: UITableViewController {
         title = currentPlace?.name
         saveNewPlaceButton.isEnabled = true
     }
+    
 
 }
 
@@ -188,5 +212,11 @@ extension NewPlaceViewController: UIImagePickerControllerDelegate, UINavigationC
         placeImage.contentMode = .scaleAspectFill
         placeImage.clipsToBounds = true
         dismiss(animated: true)
+    }
+}
+
+extension NewPlaceViewController: MapViewControllerDelegate {
+    func getAddress(_ address: String?) {
+        placeLocation.text = address
     }
 }

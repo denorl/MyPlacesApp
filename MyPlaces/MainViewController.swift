@@ -14,14 +14,35 @@ enum AppAssets: String {
     case addImagePlaceholder = "addImagePlaceholder"
 }
 
-class MainViewController: UITableViewController {
+class MainViewController: UIViewController {
     
-    var places = [Place]()
+    private var places = [Place]()
+    private var filteredPlaces = [Place]()
     private let context = (UIApplication.shared.delegate as! AppDelegate).persistentContainer.viewContext
+    private let searchController = UISearchController(searchResultsController: nil)
+    
+    private var isAscending = true
+    private var searchBarIsEmpty: Bool {
+        guard let text = searchController.searchBar.text else { return false }
+        return text.isEmpty
+    }
+    private var isSearching: Bool {
+        return searchController.isActive && !searchBarIsEmpty
+    }
+    
+    @IBOutlet var tableView: UITableView!
+    @IBOutlet var segmentedControl: UISegmentedControl!
+    @IBOutlet var sortButton: UIBarButtonItem!
     
     override func viewDidLoad() {
         super.viewDidLoad()
         fetchPlaces()
+        configureSearchController()
+        sortButton.image = isAscending ? UIImage(systemName: "arrowshape.down.fill") : UIImage(systemName: "arrowshape.up.fill")
+    }
+    
+    deinit {
+        print("The MainVC is deinitialized")
     }
     
     func fetchPlaces() {
@@ -33,81 +54,35 @@ class MainViewController: UITableViewController {
             print("Error fetching data from CoreData: \(error.localizedDescription)")
         }
     }
-
-    // MARK: - Table view data source
-    override func numberOfSections(in tableView: UITableView) -> Int {
-        // #warning Incomplete implementation, return the number of sections
-        return 1
-    }
-
-    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        // #warning Incomplete implementation, return the number of rows
-        return places.count
-    }
-
-    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cell = tableView.dequeueReusableCell(withIdentifier: "cell", for: indexPath) as! CustomTableViewCell
-        let place = places[indexPath.row]
-        
-        cell.nameLabel.text = place.name
-        cell.locationLabel.text = place.location
-        cell.placeTypeLabel.text = place.type
-        cell.placeImage.image = UIImage(data: place.image!)
-        cell.placeImage.layer.cornerRadius = cell.placeImage.frame.size.height / 2
-        cell.placeImage.clipsToBounds = true
-        
-        return cell
+    
+    @IBAction func sortSelection(_ sender: UISegmentedControl) {
+        fetchPlaces()
+        sortPlaces()
     }
     
-    
-    //MARK: - TableView Delegate
-    override func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        return 85
+    @IBAction func reverseSorting(_ sender: UIBarButtonItem) {
+        isAscending.toggle()
+        sortButton.image = isAscending ? UIImage(systemName: "arrowshape.down.fill") : UIImage(systemName: "arrowshape.up.fill")
+        places.reverse()
+        tableView.reloadData()
     }
     
-    override func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {
-        if editingStyle == .delete {
-            let place = places[indexPath.row]
-            removePlace(place: place)
-            places.remove(at: indexPath.row)
-            tableView.deleteRows(at: [indexPath], with: .fade)
+    private func sortPlaces() {
+        if segmentedControl.selectedSegmentIndex == 0 {
+            places = places.sorted(using: KeyPathComparator(\.date, order: .forward))
+        } else {
+            places = places.sorted(using: KeyPathComparator(\.name, order: .forward))
         }
+        tableView.reloadData()
     }
-    /*
-    // Override to support conditional editing of the table view.
-    override func tableView(_ tableView: UITableView, canEditRowAt indexPath: IndexPath) -> Bool {
-        // Return false if you do not want the specified item to be editable.
-        return true
+    
+    private func configureSearchController() {
+        searchController.searchResultsUpdater = self
+        searchController.searchBar.placeholder = "Search"
+        searchController.obscuresBackgroundDuringPresentation = false
+        navigationItem.searchController = searchController
+        definesPresentationContext = false
     }
-    */
-
-    /*
-    // Override to support editing the table view.
-    override func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {
-        if editingStyle == .delete {
-            // Delete the row from the data source
-            tableView.deleteRows(at: [indexPath], with: .fade)
-        } else if editingStyle == .insert {
-            // Create a new instance of the appropriate class, insert it into the array, and add a new row to the table view
-        }    
-    }
-    */
-
-    /*
-    // Override to support rearranging the table view.
-    override func tableView(_ tableView: UITableView, moveRowAt fromIndexPath: IndexPath, to: IndexPath) {
-
-    }
-    */
-
-    /*
-    // Override to support conditional rearranging of the table view.
-    override func tableView(_ tableView: UITableView, canMoveRowAt indexPath: IndexPath) -> Bool {
-        // Return false if you do not want the item to be re-orderable.
-        return true
-    }
-    */
-
     
     // MARK: - Navigation    
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
@@ -137,3 +112,74 @@ class MainViewController: UITableViewController {
 }
 
 
+
+
+// MARK: - Table view data source
+extension MainViewController: UITableViewDataSource {
+    func numberOfSections(in tableView: UITableView) -> Int {
+        // #warning Incomplete implementation, return the number of sections
+        return 1
+    }
+
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        if isSearching {
+            return filteredPlaces.count
+        }
+        return places.isEmpty ? 0 : places.count
+    }
+
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        let cell = tableView.dequeueReusableCell(withIdentifier: "cell", for: indexPath) as! CustomTableViewCell
+        
+        var place = Place()
+        place = isSearching ? filteredPlaces[indexPath.row] : places[indexPath.row]
+        
+        cell.nameLabel.text = place.name
+        cell.locationLabel.text = place.location
+        cell.placeTypeLabel.text = place.type
+        cell.placeImage.image = UIImage(data: place.image!)
+        cell.placeImage.layer.cornerRadius = cell.placeImage.frame.size.height / 2
+        cell.placeImage.clipsToBounds = true
+        cell.configureRatingView(for: place)
+        
+        
+        return cell
+    }
+}
+
+//MARK: - TableView Delegate
+extension MainViewController: UITableViewDelegate {
+    func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
+        return 85
+    }
+
+    func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {
+        if editingStyle == .delete {
+            let place = places[indexPath.row]
+            removePlace(place: place)
+            places.remove(at: indexPath.row)
+            tableView.deleteRows(at: [indexPath], with: .fade)
+        }
+    }
+}
+
+//MARK: - UISearchResultsUpdating
+extension MainViewController: UISearchResultsUpdating {
+    func updateSearchResults(for searchController: UISearchController) {
+        filterContentForSearchText(searchText: searchController.searchBar.text!)
+        tableView.reloadData()
+    }
+    
+    private func filterContentForSearchText(searchText: String) {
+        let request: NSFetchRequest<Place> = Place.fetchRequest()
+        let term = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let p1 = NSPredicate(format: "name CONTAINS[cd] %@", term)
+        let p2 = NSPredicate(format: "location CONTAINS[cd] %@", term)
+        request.predicate = NSCompoundPredicate(orPredicateWithSubpredicates: [p1, p2])
+        do {
+            filteredPlaces = try context.fetch(request)
+        } catch {
+            print("Error fetching data from CoreData: \(error.localizedDescription)")
+        }
+    }
+}

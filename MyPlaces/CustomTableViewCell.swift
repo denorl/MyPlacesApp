@@ -13,5 +13,11 @@ class CustomTableViewCell: UITableViewCell {
     @IBOutlet weak var nameLabel: UILabel!
     @IBOutlet weak var locationLabel: UILabel!
     @IBOutlet weak var placeTypeLabel: UILabel!
+    @IBOutlet var ratingView: RatingControl!
+    
+    func configureRatingView(for place: Place) {
+        ratingView.rating = Int(place.rating)
+        ratingView.canEditRating = false
+    }
     
 }
