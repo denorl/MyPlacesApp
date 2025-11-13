@@ -18,6 +18,7 @@ class MainViewController: UIViewController {
     
     private var places = [Place]()
     private var filteredPlaces = [Place]()
+    
     private let context = (UIApplication.shared.delegate as! AppDelegate).persistentContainer.viewContext
     private let searchController = UISearchController(searchResultsController: nil)
     
@@ -41,11 +42,7 @@ class MainViewController: UIViewController {
         sortButton.image = isAscending ? UIImage(systemName: "arrowshape.down.fill") : UIImage(systemName: "arrowshape.up.fill")
     }
     
-    deinit {
-        print("The MainVC is deinitialized")
-    }
-    
-    func fetchPlaces() {
+    private func fetchPlaces() {
         let request = NSFetchRequest<Place>(entityName: "Place")
         do {
             places = try context.fetch(request)
@@ -134,15 +131,7 @@ extension MainViewController: UITableViewDataSource {
         var place = Place()
         place = isSearching ? filteredPlaces[indexPath.row] : places[indexPath.row]
         
-        cell.nameLabel.text = place.name
-        cell.locationLabel.text = place.location
-        cell.placeTypeLabel.text = place.type
-        cell.placeImage.image = UIImage(data: place.image!)
-        cell.placeImage.layer.cornerRadius = cell.placeImage.frame.size.height / 2
-        cell.placeImage.clipsToBounds = true
-        cell.configureRatingView(for: place)
-        
-        
+        cell.configure(for: place)
         return cell
     }
 }

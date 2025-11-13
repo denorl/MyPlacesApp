@@ -10,7 +10,7 @@ import CoreData
 import PhotosUI
 
 
-class NewPlaceViewController: UITableViewController {
+class NewPlaceViewController: UITableViewController, UINavigationControllerDelegate {
     
     var currentPlace: Place!
     var imageIsChanged = false
@@ -34,10 +34,6 @@ class NewPlaceViewController: UITableViewController {
         saveNewPlaceButton.isEnabled = false
         placeName.addTarget(self, action: #selector(textFieldChanged), for: .editingChanged)
         setupEditScreen()
-    }
-    
-    deinit {
-        print("The NewPlaceVC is deinitialized")
     }
     
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
@@ -73,6 +69,7 @@ class NewPlaceViewController: UITableViewController {
         }
     }
     
+    //MARK: - CoreData
     func savePlace() {
         let placeholder = UIImage(named: AppAssets.imagePlaceholder.rawValue)?.pngData()
         let image = placeImage.image?.pngData()
@@ -113,7 +110,6 @@ class NewPlaceViewController: UITableViewController {
         }
     }
     
-    
     private func setupEditScreen() {
         if currentPlace != nil {
             setupNavigationBar()
@@ -138,7 +134,6 @@ class NewPlaceViewController: UITableViewController {
         saveNewPlaceButton.isEnabled = true
     }
     
-
 }
 
 
@@ -195,18 +190,20 @@ extension NewPlaceViewController: PHPickerViewControllerDelegate {
     
 }
 
-//MARK: - Work with images
+//MARK: - UIImagePickerControllerDelegate
 
-extension NewPlaceViewController: UIImagePickerControllerDelegate, UINavigationControllerDelegate {
+extension NewPlaceViewController: UIImagePickerControllerDelegate {
+    
     func configureCamera() {
         if UIImagePickerController.isSourceTypeAvailable(.camera) {
             let imagePicker = UIImagePickerController()
+            imagePicker.delegate = self
             imagePicker.allowsEditing = true
             imagePicker.sourceType = .camera
             present(imagePicker, animated: true)
         }
     }
-        
+    
     func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey : Any]) {
         placeImage.image = info[.editedImage] as? UIImage
         placeImage.contentMode = .scaleAspectFill
@@ -219,4 +216,5 @@ extension NewPlaceViewController: MapViewControllerDelegate {
     func getAddress(_ address: String?) {
         placeLocation.text = address
     }
+    
 }

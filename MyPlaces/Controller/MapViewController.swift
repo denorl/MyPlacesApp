@@ -10,7 +10,7 @@ import CoreData
 import MapKit
 import GeoToolbox
 
-protocol MapViewControllerDelegate: NSObjectProtocol {
+protocol MapViewControllerDelegate: AnyObject {
     func getAddress(_ address: String?)
 }
 
@@ -27,16 +27,12 @@ class MapViewController: UIViewController {
             mapManager.startTrackingUserLocation(
                 for: mapView,
                 and: previousLocation) { currentLocation in
-                    self.previousLocation = previousLocation
+                    self.previousLocation = currentLocation
                     DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
                         self.mapManager.showUserLocation(for: self.mapView)
                     }
                 }
         }
-    }
-    
-    deinit {
-        print("The MapVC is deinitialized")
     }
     
     @IBOutlet var mapView: MKMapView!
@@ -69,7 +65,6 @@ class MapViewController: UIViewController {
         mapViewControllerDelegate?.getAddress(addressLabel.text)
         dismiss(animated: true)
     }
-    
     
     @IBAction func dismissVC() {
         dismiss(animated: true)
@@ -134,17 +129,18 @@ extension MapViewController: MKMapViewDelegate {
 
 extension MapViewController: CLLocationManagerDelegate {
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        // React to authorization changes here to avoid blocking UI on main thread.
-        mapManager.checkLocationAuthorization(mapView: mapView, segueIdentifier: incomeSegueIdentifier) 
+        mapManager.checkLocationAuthorization(mapView: mapView, segueIdentifier: incomeSegueIdentifier)
     }
     
     func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
         let center = mapManager.getCenterCoordinate(mapView: mapView)
+        
         if incomeSegueIdentifier == "showPlace" && previousLocation != nil {
             DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
                 self.mapManager.showUserLocation(for: mapView)
             }
         }
+        
         guard let request = MKReverseGeocodingRequest(location: center) else { return }
         Task {
             let mapItems = try await request.mapItems
@@ -154,7 +150,5 @@ extension MapViewController: CLLocationManagerDelegate {
                 
             }
         }
-    }
-    
-    
+    }    
 }

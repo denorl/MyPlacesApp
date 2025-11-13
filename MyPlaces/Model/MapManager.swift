@@ -8,19 +8,12 @@ import UIKit
 import MapKit
 
 class MapManager {
+    
     let locationManager = CLLocationManager()
     private let regionInMeters = 1000.00
     private var placeLocation: CLLocation?
     private var directionsArray: [MKDirections] = []
     private var alertWindow: UIWindow?
-    
-    init() {
-        print("The MapManager is initialized")
-
-    }
-    deinit {
-        print("The MapManager is deinitialized")
-    }
     
     func setupPlacemark(place: Place?, mapView: MKMapView) async {
         guard let place = place else { return }
@@ -59,11 +52,12 @@ class MapManager {
             locationManager.requestWhenInUseAuthorization()
             break
         case .restricted:
-            // Access is restricted; inform the user if needed.
             break
         case .denied:
-            //MARK: - message
-            presentAlert()
+            showAlert(
+                title: "Location services disabled",
+                message: "Please enable location services for MyPlaces in your device Settings to find your current position on the map and calculate driving routes"
+            )
             break
         case .authorizedWhenInUse:
             mapView.showsUserLocation = true
@@ -88,10 +82,8 @@ class MapManager {
             locationManager.requestWhenInUseAuthorization()
             break
         case .restricted:
-            // Access is restricted; inform the user if needed.
             break
         case .denied:
-            //MARK: - message
             showAlert(title: "Some", message: "Any")
             break
         case .authorizedWhenInUse:
@@ -101,11 +93,11 @@ class MapManager {
         case .authorizedAlways:
             break
         case .authorized:
-            // Deprecated on modern platforms but included for completeness.
             mapView.showsUserLocation = true
+            if segueIdentifier == "getAddress" { showUserLocation(for: mapView) }
             break
         @unknown default:
-            print("New case added")
+            print("New unknown case added")
         }
     }
     
@@ -114,7 +106,7 @@ class MapManager {
             let request = createDirectionRequest(),
             let location = locationManager.location?.coordinate
         else {
-            showAlert(title: "Couldn't get the route", message: "Check location services state the settings")
+            showAlert(title: "Error", message: "Current location is not found")
             return
         }
         
@@ -125,14 +117,13 @@ class MapManager {
         resetMapView(mapView: mapView, withNew: directions)
         
         directions.calculate { response, error in
-            
             if let error = error {
                 print(error.localizedDescription)
             }
             
             guard let response = response else {
                 DispatchQueue.main.async {
-                    self.showAlert(title: "Couldn't get the route", message: "Check location services state the settings")
+                    self.showAlert(title: "Error", message: "Current location is not found")
                 }
                 return
             }
@@ -170,7 +161,7 @@ class MapManager {
         let request = MKDirections.Request()
         request.destination = destination
         request.source = source
-        request.transportType = .automobile
+        request.transportType = .walking
         request.requestsAlternateRoutes = true
         
         return request
@@ -178,8 +169,10 @@ class MapManager {
     
     func startTrackingUserLocation(for mapView: MKMapView, and location: CLLocation?, closure: (_ currentLocation: CLLocation) -> Void) {
         guard let location = location else { return }
+        
         let center = getCenterCoordinate(mapView: mapView)
         guard center.distance(from: location) > 50 else { return }
+        
         closure(center)
     }
     
@@ -214,7 +207,6 @@ class MapManager {
         guard
             let windowScene = UIApplication.shared.connectedScenes
                 .first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene
-                
         else { return }
         
         let alertWindow = UIWindow(windowScene: windowScene)
